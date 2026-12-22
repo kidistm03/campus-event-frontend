@@ -88,3 +88,18 @@ export async function createEvent(
 
   return response.json();
 }
+export async function getSessionById(
+  eventId: string,
+  sessionId: string
+): Promise<Session> {
+  const response = await fetch(
+    `${API_URL}/events/${eventId}/sessions/${sessionId}`,
+    { cache: "no-store" }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch session details");
+  }
+
+  return response.json();
+}
