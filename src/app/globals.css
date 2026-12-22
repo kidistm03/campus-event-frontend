@@ -171,3 +171,60 @@
   text-align: center;
   padding: 40px 20px;
 }
+.create-container {
+  max-width: 650px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 25px;
+  background: white;
+  padding: 25px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.create-form input,
+.create-form textarea {
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.create-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.publish-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.create-form button {
+  padding: 13px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.create-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-error {
+  color: #dc2626;
+}
+
+.form-success {
+  color: #16a34a;
+}
