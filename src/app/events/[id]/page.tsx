@@ -24,8 +24,15 @@ export default function EventDetailsPage() {
 
         setEvent(eventData);
         setSessions(sessionData);
-      } catch {
-        setError("Could not load event details. Please try again.");
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message === "EVENT_NOT_FOUND"
+        ) {
+          setError("Event not found. Please check the event ID.");
+        } else {
+          setError("Could not load event details. Check your backend connection.");
+        }
       } finally {
         setLoading(false);
       }

@@ -48,6 +48,10 @@ export async function getEventById(id: string): Promise<Event> {
     cache: "no-store",
   });
 
+  if (response.status === 404) {
+    throw new Error("EVENT_NOT_FOUND");
+  }
+
   if (!response.ok) {
     throw new Error("Failed to fetch event");
   }

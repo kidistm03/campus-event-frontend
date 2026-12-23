@@ -15,12 +15,15 @@ export default function EventsPage() {
   const [sortBy, setSortBy] = useState("eventDate");
   const [order, setOrder] = useState("asc");
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalEvents, setTotalEvents] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const itemsPerPage = 6;
+  const searching = search.trim().length > 0;
 
-  // Fetch events from the backend
+  // Fetch events using backend filters, sorting and pagination
   useEffect(() => {
     async function loadEvents() {
       try {
@@ -28,11 +31,19 @@ export default function EventsPage() {
         setError("");
 
         const params: Record<string, string> = {
-          page: "1",
-          limit: "100",
+          page: searching ? "1" : String(page),
+          limit: searching ? "1000" : String(itemsPerPage),
           sortBy,
           order,
         };
+
+        if (category.trim()) {
+          params.category = category.trim();
+        }
+
+        if (location.trim()) {
+          params.location = location.trim();
+        }
 
         if (status) {
           params.isPublished = status;
@@ -41,48 +52,43 @@ export default function EventsPage() {
         const data: PaginatedEvents = await getEvents(params);
 
         setEvents(data.items);
+        setTotalEvents(data.total);
+        setTotalPages(data.totalPages);
       } catch {
         setError("Unable to load events. Check your backend connection.");
         setEvents([]);
+        setTotalEvents(0);
+        setTotalPages(1);
       } finally {
         setLoading(false);
       }
     }
 
     loadEvents();
-  }, [status, sortBy, order]);
+  }, [category, location, status, sortBy, order, page, searching]);
 
-  // Filter events by title, category and location
-  const filteredEvents = events.filter((event) => {
-    const matchesTitle = event.title
-      .toLowerCase()
-      .includes(search.toLowerCase().trim());
-
-    const matchesCategory = event.category
-      .toLowerCase()
-      .includes(category.toLowerCase().trim());
-
-    const matchesLocation = event.location
-      .toLowerCase()
-      .includes(location.toLowerCase().trim());
-
-    return matchesTitle && matchesCategory && matchesLocation;
-  });
-
-  // Calculate pagination
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredEvents.length / itemsPerPage)
+  // Title search is handled by the frontend
+  const filteredEvents = events.filter((event) =>
+    event.title.toLowerCase().includes(search.trim().toLowerCase())
   );
 
-  const startIndex = (page - 1) * itemsPerPage;
+  // When searching, paginate the filtered results in the frontend.
+  // Otherwise, the backend already returns the requested page.
+  const displayedTotalPages = searching
+    ? Math.max(1, Math.ceil(filteredEvents.length / itemsPerPage))
+    : totalPages;
 
-  const paginatedEvents = filteredEvents.slice(
-    startIndex,
-    startIndex + itemsPerPage
-  );
+  const paginatedEvents = searching
+    ? filteredEvents.slice(
+        (page - 1) * itemsPerPage,
+        page * itemsPerPage
+      )
+    : events;
 
-  // Reset all filters
+  const displayedTotalEvents = searching
+    ? filteredEvents.length
+    : totalEvents;
+
   function resetFilters() {
     setSearch("");
     setCategory("");
@@ -98,7 +104,9 @@ export default function EventsPage() {
       <section className="page-banner">
         <span>EXPLORE CAMPUS</span>
         <h1>All Campus Events</h1>
-        <p>Discover workshops, seminars and activities happening around you.</p>
+        <p>
+          Discover workshops, seminars and activities happening around you.
+        </p>
       </section>
 
       <section className="events-section">
@@ -115,7 +123,7 @@ export default function EventsPage() {
 
           <input
             type="text"
-            placeholder="Filter by category"
+            placeholder="Exact category (e.g. technology)"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -125,7 +133,7 @@ export default function EventsPage() {
 
           <input
             type="text"
-            placeholder="Filter by location"
+            placeholder="Exact location (e.g. Main Hall)"
             value={location}
             onChange={(e) => {
               setLocation(e.target.value);
@@ -174,9 +182,7 @@ export default function EventsPage() {
 
         <div className="results-heading">
           <h2>Explore Events</h2>
-          <span>
-            {filteredEvents.length} matching events
-          </span>
+          <span>{displayedTotalEvents} matching events</span>
         </div>
 
         {loading ? (
@@ -195,7 +201,7 @@ export default function EventsPage() {
           </div>
         )}
 
-        {!loading && !error && (
+        {!loading && !error && displayedTotalEvents > 0 && (
           <div className="pagination">
             <button
               disabled={page === 1}
@@ -205,11 +211,11 @@ export default function EventsPage() {
             </button>
 
             <span>
-              Page {page} of {totalPages}
+              Page {page} of {displayedTotalPages}
             </span>
 
             <button
-              disabled={page >= totalPages}
+              disabled={page >= displayedTotalPages}
               onClick={() => setPage(page + 1)}
             >
               Next →
