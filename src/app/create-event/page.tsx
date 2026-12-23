@@ -46,8 +46,14 @@ export default function CreateEventPage() {
       setSuccess("Event created successfully!");
 
       setTimeout(() => router.push("/events"), 1000);
-    } catch {
-      setError("Failed to create event. Please check your information.");
+    } catch (error) {
+      console.error("Create event error:", error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
     } finally {
       setLoading(false);
     }

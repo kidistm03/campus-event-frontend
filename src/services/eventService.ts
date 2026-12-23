@@ -83,7 +83,11 @@ export async function createEvent(
   });
 
   if (!response.ok) {
-    throw new Error("Failed to create event");
+    const errorMessage = await response.text();
+
+    throw new Error(
+      `Error ${response.status}: ${errorMessage}`
+    );
   }
 
   return response.json();
