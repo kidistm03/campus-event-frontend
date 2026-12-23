@@ -156,3 +156,23 @@ The events endpoint also supports filtering, sorting, and pagination through que
 ## 9. GitHub Repository
 
 Repository: https://github.com/kidistm03/campus-event-frontend
+
+## 10. Application Screenshots
+
+### Home Page
+![Home Page](screenshots/home.png)and ![Home Page](screenshots/home2.png)
+
+### All Events
+![All Events](screenshots/events.png) and ![All Events](screenshots/events2.png)
+
+### Event Details
+![Event Details](screenshots/event-details.png)
+
+### Session Details
+![Session Details](screenshots/session-details.png)
+
+### Create Event
+![Create Event](screenshots/create-event.png)
+
+### API Integration
+![API Integration](screenshots/api-integration.png)
