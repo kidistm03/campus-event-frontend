@@ -15,10 +15,12 @@ export default function EventsPage() {
   const [sortBy, setSortBy] = useState("eventDate");
   const [order, setOrder] = useState("asc");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const itemsPerPage = 6;
+
+  // Fetch events from the backend
   useEffect(() => {
     async function loadEvents() {
       try {
@@ -26,20 +28,19 @@ export default function EventsPage() {
         setError("");
 
         const params: Record<string, string> = {
-          page: String(page),
-          limit: "6",
+          page: "1",
+          limit: "100",
           sortBy,
           order,
         };
 
-        if (category) params.category = category;
-        if (location) params.location = location;
-        if (status) params.isPublished = status;
+        if (status) {
+          params.isPublished = status;
+        }
 
         const data: PaginatedEvents = await getEvents(params);
 
         setEvents(data.items);
-        setTotalPages(data.totalPages || 1);
       } catch {
         setError("Unable to load events. Check your backend connection.");
         setEvents([]);
@@ -49,12 +50,39 @@ export default function EventsPage() {
     }
 
     loadEvents();
-  }, [page, category, location, status, sortBy, order]);
+  }, [status, sortBy, order]);
 
-  const filteredEvents = events.filter((event) =>
-    event.title.toLowerCase().includes(search.toLowerCase())
+  // Filter events by title, category and location
+  const filteredEvents = events.filter((event) => {
+    const matchesTitle = event.title
+      .toLowerCase()
+      .includes(search.toLowerCase().trim());
+
+    const matchesCategory = event.category
+      .toLowerCase()
+      .includes(category.toLowerCase().trim());
+
+    const matchesLocation = event.location
+      .toLowerCase()
+      .includes(location.toLowerCase().trim());
+
+    return matchesTitle && matchesCategory && matchesLocation;
+  });
+
+  // Calculate pagination
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredEvents.length / itemsPerPage)
   );
 
+  const startIndex = (page - 1) * itemsPerPage;
+
+  const paginatedEvents = filteredEvents.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+
+  // Reset all filters
   function resetFilters() {
     setSearch("");
     setCategory("");
@@ -67,7 +95,6 @@ export default function EventsPage() {
 
   return (
     <div className="events-page">
-
       <section className="page-banner">
         <span>EXPLORE CAMPUS</span>
         <h1>All Campus Events</h1>
@@ -75,13 +102,15 @@ export default function EventsPage() {
       </section>
 
       <section className="events-section">
-
         <div className="filter-panel">
           <input
             type="text"
             placeholder="Search event by title..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
 
           <input
@@ -118,7 +147,10 @@ export default function EventsPage() {
 
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="eventDate">Sort by date</option>
             <option value="title">Sort by title</option>
@@ -126,7 +158,10 @@ export default function EventsPage() {
 
           <select
             value={order}
-            onChange={(e) => setOrder(e.target.value)}
+            onChange={(e) => {
+              setOrder(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="asc">Ascending</option>
             <option value="desc">Descending</option>
@@ -139,7 +174,9 @@ export default function EventsPage() {
 
         <div className="results-heading">
           <h2>Explore Events</h2>
-          <span>{filteredEvents.length} events on this page</span>
+          <span>
+            {filteredEvents.length} matching events
+          </span>
         </div>
 
         {loading ? (
@@ -152,7 +189,7 @@ export default function EventsPage() {
           </p>
         ) : (
           <div className="events-grid">
-            {filteredEvents.map((event) => (
+            {paginatedEvents.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}
           </div>
@@ -167,7 +204,9 @@ export default function EventsPage() {
               ← Previous
             </button>
 
-            <span>Page {page} of {totalPages}</span>
+            <span>
+              Page {page} of {totalPages}
+            </span>
 
             <button
               disabled={page >= totalPages}
@@ -177,7 +216,6 @@ export default function EventsPage() {
             </button>
           </div>
         )}
-
       </section>
     </div>
   );
